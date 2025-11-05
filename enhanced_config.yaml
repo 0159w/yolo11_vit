@@ -1,0 +1,77 @@
+# 改进模型第二阶段强化训练配置
+# 从第二阶段最佳模型继续训练
+
+# 模型配置
+model: /mnt/ablation_study/improved_stage2/weights/best.pt
+data: /mnt/datasets/stage2_pad_ufes_20/stage2_pad_ufes_20.yaml
+
+# 训练参数
+epochs: 120
+patience: 35
+batch: 16
+imgsz: 640
+device: [0, 1]
+workers: 16
+save: True
+save_period: 10
+exist_ok: False
+pretrained: True
+verbose: True
+seed: 42
+deterministic: True
+
+# 三阶段学习率策略
+optimizer: AdamW
+lr0: 0.0005      # 第一阶段：精细调整
+lrf: 0.00001     # 最终学习率
+momentum: 0.9
+weight_decay: 0.0005
+
+# 高级学习率调度
+cos_lr: True
+warmup_epochs: 5
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# 针对性损失函数权重
+box: 4.0        # 降低框回归权重
+cls: 1.8        # 大幅提高分类损失权重
+dfl: 1.2
+label_smoothing: 0.1
+
+# 强化数据增强策略
+augment: True
+hsv_h: 0.02
+hsv_s: 0.8
+hsv_v: 0.4
+degrees: 12.0
+translate: 0.15
+scale: 0.75
+shear: 2.0
+perspective: 0.0005
+flipud: 0.1
+fliplr: 0.6
+mosaic: 0.8
+mixup: 0.1
+copy_paste: 0.1
+auto_augment: randaugment
+erasing: 0.4
+crop_fraction: 1.0
+
+# 正则化与防过拟合
+close_mosaic: 15
+dropout: 0.2
+
+# 验证配置
+val: True
+split: val
+save_json: False
+conf: 0.001
+iou: 0.6
+max_det: 300
+
+# 项目设置
+project: /mnt/ablation_study
+name: improved_stage2_enhanced
+amp: True
+fraction: 1.0
